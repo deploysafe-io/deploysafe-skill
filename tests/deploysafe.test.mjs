@@ -236,3 +236,15 @@ test("tunnel open refuses when nothing runs on the port", async () => {
 test("tunnel close with nothing open is fine", async () => {
   assert.match(await run("tunnel", "close"), /^CLOSED: no tunnel was open/);
 });
+
+test("an incomplete scan says so and lists what wasn't checked", () => {
+  const lines = results({ scan_id: "a", url: "u", findings: [], cut_short: true,
+    not_checked: [{ category: "env_leak_probe", why: "site_stopped_answering" }] });
+  const text = lines.join("\n");
+  assert.match(text, /CUT_SHORT/);
+  assert.match(text, /1 check could not give an answer/);
+  const json = JSON.parse(text.split("<<<DEPLOYSAFE_RESULTS\n")[1].split("\nDEPLOYSAFE_RESULTS>>>")[0]);
+  assert.deepEqual(json.not_checked, [{ category: "env_leak_probe", why: "site_stopped_answering" }]);
+  assert.equal(json.cut_short, true);
+  assert.doesNotMatch(results({ scan_id: "a", url: "u", findings: [] }).join("\n"), /CUT_SHORT|could not give/);
+});
