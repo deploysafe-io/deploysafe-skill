@@ -85,6 +85,8 @@ If `scan` prints:
 
 Each finding has `severity` (critical, high, medium, low), `category`, `title`, `explanation` and `items` (the URLs, keys or fields involved). For connected accounts it may also have `status` (`new`, `still_open`, `reopened`), and `changes` lists what is now `fixed` and what could not be rechecked (`not_rechecked`, with `why`). Something that could not be rechecked is not fixed.
 
+`not_checked` lists checks that could not give an answer, with `why` (`site_stopped_answering`, `rate_limited`, `blocked_by_site`, `ran_out_of_time`, `check_failed`). Never tell the user those areas are safe; say they weren't checked. If `cut_short` is true, the app stopped answering partway through (often a tunnel that closed or a server that stopped): tell the user the scan is incomplete, make sure the app and the link are up, and offer to scan again.
+
 ## Fixing
 
 1. Summarise the findings for the user, most severe first, in plain words: what is exposed and what someone could do with it.
