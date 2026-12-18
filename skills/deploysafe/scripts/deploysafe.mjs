@@ -527,7 +527,18 @@ export async function main(argv) {
   }
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+// Installers often symlink the skill folder (npx skills does for Claude Code).
+// Node resolves the link for import.meta.url but not for argv, so compare real
+// paths, or the script would exit without doing anything.
+function calledDirectly() {
+  try {
+    return fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (calledDirectly()) {
   main(process.argv.slice(2)).catch((e) => {
     out(`ERROR: ${e?.name === "TimeoutError" ? "DeploySafe did not answer in time. Try again." : e?.message || e}`);
     process.exitCode = 1;
