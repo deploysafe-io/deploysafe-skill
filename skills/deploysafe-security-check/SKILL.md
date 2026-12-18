@@ -57,6 +57,7 @@ Use the first option that works:
 1. **The live URL**, if the app is already online.
 2. **A preview link** from a builder such as Lovable, Replit or Bolt.
 3. **A temporary link to the local app.** Run the production build, not dev mode (for example `npm run build` then `npm start`, or the framework's equivalent), note its port, then:
+   - Run it from the project's own folder, so the next scan can say what was fixed since this one.
    - `tunnel open <port>` opens one public link (Cloudflare when `cloudflared` is installed, otherwise Pinggy over ssh) and checks it answers.
    - `STARTING` means run `tunnel check` until it says `READY` or `TUNNEL_FAILED`.
    - On `TUNNEL_FAILED` from Cloudflare, tell the user and run `tunnel open <port> --provider pinggy`.

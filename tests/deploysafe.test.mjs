@@ -9,7 +9,7 @@ import path from "node:path";
 import { after, before, beforeEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { refusal, results, tunnelError, tunnelUrl } from "../skills/deploysafe-security-check/scripts/deploysafe.mjs";
+import { projectKey, refusal, results, tunnelError, tunnelUrl } from "../skills/deploysafe-security-check/scripts/deploysafe.mjs";
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../skills/deploysafe-security-check/scripts/deploysafe.mjs");
 
@@ -258,6 +258,44 @@ test("tunnel open refuses when nothing runs on the port", async () => {
 
 test("tunnel close with nothing open is fine", async () => {
   assert.match(await run("tunnel", "close"), /^CLOSED: no tunnel was open/);
+});
+
+test("a project's next scan names its last finished one, even on a new link", async () => {
+  const open = (url, project) => fs.writeFileSync(path.join(HOME, "tunnel.json"), JSON.stringify({ url, port: 3000, pid: 0, project }));
+  let n = 0;
+  fake = (r) => r.method === "POST"
+    ? [201, { scan_id: `s${++n}`, token: "t" }]
+    : [200, { scan_id: r.url.split("/").at(-1), status: r.url.endsWith("s2") ? "failed" : "done", findings: [] }];
+  const scanOn = async (url, project) => {
+    open(url, project);
+    await run("scan", url);
+    const sent = seen.at(-1).body.previous_scan_id;
+    await run("wait");
+    return sent;
+  };
+  assert.equal(await scanOn("https://a.trycloudflare.com", "p1"), undefined);
+  assert.equal(await scanOn("https://b.trycloudflare.com", "p1"), "s1"); // s2 fails
+  assert.equal(await scanOn("https://c.trycloudflare.com", "p1"), "s1"); // so s1 is still the last good one
+  assert.equal(await scanOn("https://d.trycloudflare.com", "p2"), undefined); // another project
+  assert.equal(await scanOn("https://e.trycloudflare.com", "p1"), "s3");
+  // A live site is matched by its own address, not by project.
+  await run("scan", "https://example.com", "--confirmed-owner");
+  assert.equal(seen.at(-1).body.previous_scan_id, undefined);
+});
+
+test("a project is its folder and port, and an unclear folder is none", () => {
+  const app = path.join(HOME, "app");
+  fs.mkdirSync(path.join(app, ".git"), { recursive: true });
+  fs.mkdirSync(path.join(app, "src"));
+  fs.mkdirSync(path.join(HOME, "other"));
+  const key = projectKey(3000, app);
+  assert.match(key, /^[0-9a-f]{16}$/);
+  assert.equal(projectKey(3000, path.join(app, "src")), key);
+  assert.notEqual(projectKey(3001, app), key);
+  assert.notEqual(projectKey(3000, path.join(HOME, "other")), key);
+  assert.equal(projectKey(3000, os.homedir()), null);
+  assert.equal(projectKey(3000, path.dirname(SCRIPT)), null);
+  assert.equal(projectKey(3000, "/"), null);
 });
 
 test("an incomplete scan says so and lists what wasn't checked", () => {
