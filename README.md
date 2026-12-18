@@ -78,7 +78,7 @@ The install ID, login and scan tokens are kept in `~/.deploysafe` in your home f
 ## Help
 
 - Questions and bugs: [open an issue](https://github.com/habeebsl/deploysafe-skill/issues)
-- Security reports: security@deploysafe.io
+- Security reports: support@deploysafe.io
 - [Privacy policy](https://deploysafe.io/privacy) and [terms](https://deploysafe.io/terms)
 
 Only scan apps you own or have permission to test.
