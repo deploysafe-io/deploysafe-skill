@@ -248,3 +248,12 @@ test("an incomplete scan says so and lists what wasn't checked", () => {
   assert.equal(json.cut_short, true);
   assert.doesNotMatch(results({ scan_id: "a", url: "u", findings: [] }).join("\n"), /CUT_SHORT|could not give/);
 });
+
+test("the script runs when the skill folder is a symlink, as npx skills installs it", async () => {
+  const link = path.join(HOME, "linked-skill");
+  fs.symlinkSync(path.dirname(path.dirname(SCRIPT)), link, "junction");
+  const out = await new Promise((resolve) => {
+    execFile(process.execPath, [path.join(link, "scripts", "deploysafe.mjs"), "version"], (err, stdout) => resolve(stdout));
+  });
+  assert.match(out, /^\d+\.\d+\.\d+/);
+});
