@@ -69,6 +69,8 @@ The skill sends these to DeploySafe (api.deploysafe.io), and nothing else:
 
 If the scan finds a leaked key, DeploySafe masks it before sending the result back, so the full key is never in the results.
 
+What it runs on your computer: one readable script, `scripts/deploysafe.mjs`, with Node.js. For apps on localhost, that script also starts `cloudflared` if you have it, or `ssh` to Pinggy. It installs nothing.
+
 Your code, files and conversations are never sent, and the skill has no tracking of its own. DeploySafe then visits the URL to scan it.
 
 The install ID, login and scan tokens are kept in `~/.deploysafe` in your home folder, never in your project, so they can't end up in git. A rebuilt cloud environment such as Codespaces can lose them. Connect again, or save the login as the `DEPLOYSAFE_LOGIN` environment variable.

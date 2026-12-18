@@ -1,0 +1,21 @@
+{
+  "name": "deploysafe",
+  "displayName": "DeploySafe",
+  "version": "0.1.0",
+  "description": "Scans your running web app for security holes with DeploySafe, then helps fix what it finds. Works on live sites, preview links and apps on localhost. Asks before every scan.",
+  "author": {
+    "name": "DeploySafe"
+  },
+  "homepage": "https://deploysafe.io",
+  "repository": "https://github.com/habeebsl/deploysafe-skill",
+  "license": "MIT",
+  "keywords": [
+    "deploysafe",
+    "security",
+    "vulnerability-scanner",
+    "web-security",
+    "supabase",
+    "vibe-coding"
+  ],
+  "logo": "assets/logo.svg"
+}
