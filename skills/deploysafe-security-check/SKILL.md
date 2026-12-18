@@ -41,7 +41,7 @@ Tell the user, in plain words, before every scan:
 
 1. The scan uses DeploySafe (deploysafe.io), an outside service.
 2. What is sent: the app's URL and an anonymous install ID. Their code is not uploaded.
-3. The first scan needs no account. The next one needs a free DeploySafe account (no card), which they connect from here with a short code.
+3. The first scan needs no account. The next one needs a free DeploySafe account (no card), which they connect from here with a short code. Later scans use the account's credits, and you will ask before spending any.
 4. If the app only runs on their computer, a temporary public link to it is opened for the scan and closed afterwards. While it is open, anyone who has the link can reach the app and any data it shows. If the app holds real people's data, say so and suggest test data instead.
 
 Then ask for one yes.
@@ -73,12 +73,13 @@ wait                           # run again until DONE or FAILED
 
 Pass `--client <your tool>` to `scan` and `connect` (for example `--client grok-build` or `--client codex`) so DeploySafe knows which tool ran it.
 
-Scans take 2 to 20+ minutes. `wait` checks for about 90 seconds and prints `RUNNING` with progress. Keep running `wait` until `DONE` or `FAILED`. Never stop because a scan is slow; DeploySafe ends stuck scans itself, and a failed scan does not use up a free scan.
+Scans take 2 to 20+ minutes. `wait` checks for about 90 seconds and prints `RUNNING` with progress. Keep running `wait` until `DONE` or `FAILED`, in the same turn: after each `RUNNING`, run it again straight away. Don't end your turn, ask whether to continue, or leave the user to check back. Never stop because a scan is slow; DeploySafe ends stuck scans itself, and a failed scan does not use up a free scan.
 
 If `scan` prints:
 
 - `NEEDS_CONFIRMATION`: ask the ownership question, then rerun with `--confirmed-owner`.
 - `NEEDS_ACCOUNT` or `LOGIN_EXPIRED`: run `connect` (below), then run the same scan again.
+- `NEEDS_CREDITS`: nothing has been spent. Tell the user what this scan costs and what they have, and ask. Their earlier yes to scanning doesn't cover this. Only after a yes, rerun with `--use-credits`. Ask again for every later scan that prints this.
 - `LIMIT`, `BUSY`, `NO_CREDITS` or `REFUSED`: tell the user what it says and show any link it gives. Don't try to work around a limit.
 
 ## Connecting an account

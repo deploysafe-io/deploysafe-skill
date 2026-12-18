@@ -94,6 +94,18 @@ test("a connected install sends its login", async () => {
   assert.match(out, /Credits used: 10/);
 });
 
+test("a scan that costs credits asks first, and spends only with --use-credits", async () => {
+  fs.writeFileSync(path.join(HOME, "login.json"), JSON.stringify({ login: "dsk_abc" }));
+  fake = (r) => r.body.credits_ok
+    ? [201, { scan_id: "s4", token: "t", credits_charged: 10 }]
+    : [402, { error: "credits_needed", credits: 10, balance: 50, detail: "x" }];
+  const asked = await run("scan", "https://example.com", "--confirmed-owner");
+  assert.match(asked, /^NEEDS_CREDITS[\s\S]*costs 10 credits[\s\S]*has 50[\s\S]*--use-credits/);
+  assert.equal(exists("last_scan.json"), false);
+  const out = await run("scan", "https://example.com", "--confirmed-owner", "--use-credits");
+  assert.match(out, /^STARTED: scan s4[\s\S]*Credits used: 10/);
+});
+
 test("an expired login is removed and the user is sent to connect", async () => {
   fs.writeFileSync(path.join(HOME, "login.json"), JSON.stringify({ login: "dsk_old" }));
   fake = () => [401, { error: "login_expired" }];
