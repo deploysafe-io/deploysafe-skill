@@ -131,6 +131,7 @@ function detail(data) {
 
 async function scan(args) {
   const confirmed = flag(args, "--confirmed-owner");
+  const useCredits = flag(args, "--use-credits");
   const client = clientName(option(args, "--client"));
   const url = args[0];
   if (!url) return out("ERROR: give the URL to scan.");
@@ -148,7 +149,7 @@ async function scan(args) {
 
   const auth = login();
   const { status, data } = await api("POST", "/scans", {
-    body: { url, install_id: installId(), ownership_confirmed: true },
+    body: { url, install_id: installId(), ownership_confirmed: true, ...(useCredits && { credits_ok: true }) },
     auth,
     client,
   });
@@ -161,6 +162,12 @@ async function scan(args) {
       `STARTED: scan ${data.scan_id}`,
       `Free scans left after this one: ${data.free_scans_left ?? 0}. Credits used: ${data.credits_charged ?? 0}.`,
       "NEXT: run `wait` and keep running it until it says DONE or FAILED. Scans take 2 to 20+ minutes.",
+    );
+  }
+  if (status === 402 && data.error === "credits_needed") {
+    return out(
+      `NEEDS_CREDITS: the free scans are used up. This scan costs ${data.credits} credits; the account has ${data.balance}. Nothing was started or spent.`,
+      "NEXT: tell the user both numbers and ask. Only if they say yes, run the same scan again with --use-credits.",
     );
   }
   if (status === 401) {

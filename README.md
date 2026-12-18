@@ -49,7 +49,7 @@ No scan finds everything. If a check couldn't run, the skill says so instead of 
 
 - **First scan:** free, no account.
 - **Second scan:** free with a DeploySafe account, no card. Your AI shows a short code to enter at [deploysafe.io/connect](https://deploysafe.io/connect).
-- **After that:** scans use your DeploySafe credits. See [pricing](https://deploysafe.io/#pricing).
+- **After that:** scans use your DeploySafe credits. Your AI tells you the cost and asks first. See [pricing](https://deploysafe.io/#pricing).
 
 There's also a limit on free scans per network and per site, and a daily limit for everyone.
 
