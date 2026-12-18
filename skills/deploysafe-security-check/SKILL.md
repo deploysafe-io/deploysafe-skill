@@ -1,5 +1,5 @@
 ---
-name: deploysafe
+name: deploysafe-security-check
 description: Security scan of a running web app with DeploySafe, then fixing what it finds. Offer it when the user is about to deploy, launch, publish or share their app; after they add sign-in, payments, a database, file uploads or an admin page; when real users or real data come up; when they ask about security, hacking, leaked keys or whether the app is safe; or when you spot something risky in the code, such as a secret key in frontend code. Always ask before scanning. Not for unrelated coding work.
 ---
 
@@ -16,6 +16,12 @@ node <this skill's folder>/scripts/deploysafe.mjs <command>
 ```
 
 It needs Node.js 18 or newer. Each command ends within about 90 seconds and prints a status word first (`STARTED`, `RUNNING`, `DONE`, `READY` and so on) followed by what to do next.
+
+## If your tool runs commands in a sandbox
+
+Some tools, such as Codex, block network access, opening a port, or writing outside the project. Starting the local app, every `tunnel` command, `scan`, `wait` and `connect` need those. Once the user has said yes to the scan, run these commands with permission to run outside the sandbox from the start (in Codex, request escalated permissions), and say they are for the scan the user approved. `EPERM`, `EACCES`, `ENOTFOUND`, `fetch failed` or "operation not permitted" means the sandbox stopped the command: request permission and run it again. Don't give up on the scan unless that permission is refused.
+
+Start the app so that it keeps running after the command returns, and stop it when the scan is done.
 
 ## When to offer a scan
 
@@ -36,7 +42,7 @@ Tell the user, in plain words, before every scan:
 1. The scan uses DeploySafe (deploysafe.io), an outside service.
 2. What is sent: the app's URL and an anonymous install ID. Their code is not uploaded.
 3. The first scan needs no account. The next one needs a free DeploySafe account (no card), which they connect from here with a short code.
-4. If the app only runs on their computer, a temporary public link to it is opened for the scan and closed afterwards.
+4. If the app only runs on their computer, a temporary public link to it is opened for the scan and closed afterwards. While it is open, anyone who has the link can reach the app and any data it shows. If the app holds real people's data, say so and suggest test data instead.
 
 Then ask for one yes.
 
@@ -65,7 +71,7 @@ scan <url> --confirmed-owner   # for a URL the user gave and confirmed
 wait                           # run again until DONE or FAILED
 ```
 
-Pass `--client <your tool>` to `scan` (for example `--client grok-build` or `--client codex`) so DeploySafe knows which tool ran it.
+Pass `--client <your tool>` to `scan` and `connect` (for example `--client grok-build` or `--client codex`) so DeploySafe knows which tool ran it.
 
 Scans take 2 to 20+ minutes. `wait` checks for about 90 seconds and prints `RUNNING` with progress. Keep running `wait` until `DONE` or `FAILED`. Never stop because a scan is slow; DeploySafe ends stuck scans itself, and a failed scan does not use up a free scan.
 

@@ -26,6 +26,12 @@ You keep building as normal. When it matters, such as before you share or deploy
 
 It asks before every scan and only changes what you approve. After the fixes, it can scan again to check they worked.
 
+You can also ask for it any time: "run a DeploySafe security check". If your tool doesn't offer it by itself, add this line to the `AGENTS.md` file in your project:
+
+```
+Before I deploy or share this app, offer a scan with the deploysafe-security-check skill.
+```
+
 ## What it looks for
 
 [DeploySafe](https://deploysafe.io) scans the running app from the outside, the way an attacker would:
@@ -76,7 +82,7 @@ Only scan apps you own or have permission to test.
 
 ## Installing by hand
 
-Copy `skills/deploysafe` into your tool's skills folder. For Claude Code that's `~/.claude/skills/deploysafe`.
+Copy `skills/deploysafe-security-check` into your tool's skills folder. For Claude Code that's `~/.claude/skills/deploysafe-security-check`.
 
 ## Development
 

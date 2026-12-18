@@ -12,7 +12,7 @@
 // Usage: node deploysafe.mjs <command> [args]
 //   scan <url> [--confirmed-owner] [--client NAME]
 //   wait [scan_id]
-//   connect
+//   connect [--client NAME]
 //   status
 //   disconnect
 //   tunnel open <port> [--provider cloudflare|pinggy]
@@ -96,7 +96,10 @@ function login() {
 }
 
 function clientName(given) {
-  const name = given || env.DEPLOYSAFE_CLIENT || (env.CLAUDECODE ? "claude-code" : "unknown");
+  // `connect` right after `scan` may not repeat --client, so the last one given is kept.
+  const p = file("client.json");
+  if (given) writeJson(p, { client: given });
+  const name = given || env.DEPLOYSAFE_CLIENT || (env.CLAUDECODE ? "claude-code" : readJson(p)?.client || "unknown");
   return `${name.replace(/[^A-Za-z0-9._-]/g, "").slice(0, 40) || "unknown"}/${VERSION}`;
 }
 
