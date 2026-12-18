@@ -1,63 +1,89 @@
 # DeploySafe skill
 
-A skill for AI coding tools that checks your web app for security holes before real people use it, then has your AI fix them.
-
-[DeploySafe](https://deploysafe.io) scans the running app from the outside, the way an attacker would: exposed keys and `.env` files, database tables anyone can read, pages and APIs with no login check, users who can see each other's data, payments that can be faked, missing security headers and more. Your AI reads the results, finds each problem in your code and fixes what you approve. Then it scans again to confirm.
-
-It works in Claude Code, Cursor, Codex and other tools that support [Agent Skills](https://agentskills.io).
-
-## Install
+Your AI built the app. This checks it for security holes before real people use it, and has your AI fix what it finds.
 
 ```
 npx skills add habeebsl/deploysafe-skill
 ```
 
-Or copy `skills/deploysafe` into your tool's skills folder (for Claude Code: `~/.claude/skills/deploysafe`).
+Works in Claude Code, Cursor, Codex and other tools that support [Agent Skills](https://agentskills.io). Free to start, no account needed for the first scan. Needs Node.js 18 or newer.
 
-Needs Node.js 18 or newer.
+## What it looks like
 
-## Using it
+You keep building as normal. When it matters, such as before you share or deploy the app, your AI offers a scan. An example, from a test app with holes planted in it:
 
-Ask "is my app safe to launch?", or just keep building: the AI offers a scan when it matters, such as before you deploy or after you add sign-in or payments. It always asks before scanning.
+> **You:** I'm about to share this with some friends, can you help me get it ready?
+>
+> **AI:** Before you do, want me to run a security scan with DeploySafe? It sends them the app's URL, not your code, and the first one is free.
+>
+> **You:** yes
+>
+> **AI:** Done. It found 5 issues. The two worst:
+> 1. Your live Stripe secret key is in the JavaScript anyone can download.
+> 2. `/api/users` returns every user's password hash without a login.
+>
+> Want me to fix these? You'll also need to replace that Stripe key, since it's already been public.
 
-- **Scan 1** needs no account.
-- **Scan 2** needs a free DeploySafe account, no card. The AI shows a short code; you enter it at deploysafe.io/connect.
-- After that, scans come from your DeploySafe plan.
+It asks before every scan and only changes what you approve. After the fixes, it can scan again to check they worked.
 
-If the app only runs on your computer, the skill opens a temporary public link to it for the scan (a Cloudflare quick tunnel, or Pinggy if that fails) and closes it afterwards.
+## What it looks for
+
+[DeploySafe](https://deploysafe.io) scans the running app from the outside, the way an attacker would:
+
+- Secret keys and `.env` files anyone can download
+- Database tables anyone can read
+- Pages and APIs with no login check
+- Users who can see each other's data
+- Payments that can be faked
+- Missing security headers, exposed source maps and more
+
+No scan finds everything. If a check couldn't run, the skill says so instead of calling that part safe.
+
+## What it costs
+
+- **First scan:** free, no account.
+- **Second scan:** free with a DeploySafe account, no card. Your AI shows a short code to enter at [deploysafe.io/connect](https://deploysafe.io/connect).
+- **After that:** scans use your DeploySafe credits. See [pricing](https://deploysafe.io/#pricing).
+
+There's also a limit on free scans per network and per site, and a daily limit for everyone.
+
+## Apps that only run on your computer
+
+The skill opens a temporary public link to the app for the scan, using a Cloudflare quick tunnel, or Pinggy if Cloudflare isn't available. It closes the link when you're done. While it's open, anyone who has the link can reach the app, and the traffic passes through Cloudflare or Pinggy. Pinggy links have your computer's public IP address in their name.
 
 ## What leaves your machine
 
-Sent to DeploySafe (api.deploysafe.io):
+The skill sends these to DeploySafe (api.deploysafe.io), and nothing else:
 
 - The URL being scanned
 - An anonymous install ID, a random value made on the first scan
-- Once you connect an account, your DeploySafe login for that account
-- The name of the AI tool that ran the scan (for example `claude-code`)
+- The name of the AI tool that ran the scan, for example `claude-code`
+- Your DeploySafe login, once you connect an account
 
-Nothing else. Your code, files and conversations are never sent, and the skill has no tracking of its own. DeploySafe then visits the URL to scan it.
+Your code, files and conversations are never sent, and the skill has no tracking of its own. DeploySafe then visits the URL to scan it.
 
-When a temporary link is used, Cloudflare or Pinggy carries the traffic to your app while the link is open, and anyone with the link can reach the app during that time. Pinggy links include your computer's public IP address in their name.
+The install ID, login and scan tokens are kept in `~/.deploysafe` in your home folder, never in your project, so they can't end up in git. A rebuilt cloud environment such as Codespaces can lose them. Connect again, or save the login as the `DEPLOYSAFE_LOGIN` environment variable.
 
-The install ID, login and scan tokens are kept in `~/.deploysafe` in your home folder, never in your project, so they can't end up in git. In a cloud environment such as Codespaces they can be lost when it is rebuilt; connect again, or save the login as the `DEPLOYSAFE_LOGIN` environment variable.
+## Help
 
-## Privacy and support
-
-- Privacy policy: https://deploysafe.io/privacy
-- Terms: https://deploysafe.io/terms
 - Questions and bugs: [open an issue](https://github.com/habeebsl/deploysafe-skill/issues)
-- Security issues: security@deploysafe.io
+- Security reports: security@deploysafe.io
+- [Privacy policy](https://deploysafe.io/privacy) and [terms](https://deploysafe.io/terms)
 
 Only scan apps you own or have permission to test.
+
+## Installing by hand
+
+Copy `skills/deploysafe` into your tool's skills folder. For Claude Code that's `~/.claude/skills/deploysafe`.
 
 ## Development
 
 ```
-node --test tests/
+node --test tests/*.test.mjs
 ```
 
-The tests run the script against a local fake of the DeploySafe API; they never call the real one.
+The tests run against a local fake of the DeploySafe API and never call the real one.
 
 ## License
 
-MIT
+[MIT](LICENSE)
