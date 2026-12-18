@@ -71,7 +71,7 @@ scan <url> --confirmed-owner   # for a URL the user gave and confirmed
 wait                           # run again until DONE or FAILED
 ```
 
-Pass `--client <your tool>` to `scan` (for example `--client grok-build` or `--client codex`) so DeploySafe knows which tool ran it.
+Pass `--client <your tool>` to `scan` and `connect` (for example `--client grok-build` or `--client codex`) so DeploySafe knows which tool ran it.
 
 Scans take 2 to 20+ minutes. `wait` checks for about 90 seconds and prints `RUNNING` with progress. Keep running `wait` until `DONE` or `FAILED`. Never stop because a scan is slow; DeploySafe ends stuck scans itself, and a failed scan does not use up a free scan.
 

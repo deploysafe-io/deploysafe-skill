@@ -189,6 +189,17 @@ test("connect shows the code, then saves the login privately once approved", asy
   assert.equal(exists("connect.json"), false);
 });
 
+test("connect names the tool that ran the scan, even when --client isn't repeated", async () => {
+  fake = () => [402, { reason: "install_limit", link: "x" }];
+  await run("scan", "https://example.com", "--confirmed-owner", "--client", "grok-build");
+  fake = (r) => r.url.endsWith("/connect")
+    ? [201, { user_code: "ABCD-EFGH", device_code: "dev_1234567890", verification_url: "https://deploysafe.io/connect", expires_in: 900, interval: 1 }]
+    : [200, { status: "refused" }];
+  await run("connect");
+  const start = seen.find((r) => r.url.endsWith("/connect"));
+  assert.equal(start.headers["x-deploysafe-client"], "grok-build/0.1.0");
+});
+
 test("connect reuses a pending code on the next round", async () => {
   fake = (r) => r.url.endsWith("/connect")
     ? [201, { user_code: "ABCD-EFGH", device_code: "dev_1234567890", verification_url: "u", expires_in: 900, interval: 1 }]
