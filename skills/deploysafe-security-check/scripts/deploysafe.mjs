@@ -147,16 +147,22 @@ async function scan(args) {
     );
   }
 
+  // Each temporary link is a new address. Naming this project's last scan lets
+  // DeploySafe say what was fixed since then.
+  const project = ownTunnel ? tunnel.project : null;
+  const previous = project && readJson(file("projects.json"))?.[project];
+
   const auth = login();
   const { status, data } = await api("POST", "/scans", {
-    body: { url, install_id: installId(), ownership_confirmed: true, ...(useCredits && { credits_ok: true }) },
+    body: { url, install_id: installId(), ownership_confirmed: true, ...(useCredits && { credits_ok: true }),
+      ...(previous && { previous_scan_id: previous }) },
     auth,
     client,
   });
 
   if (status === 201) {
     writeJson(file("scans", `${data.scan_id}.json`),
-      { scan_id: data.scan_id, token: data.token, url, started_at: new Date().toISOString() }, true);
+      { scan_id: data.scan_id, token: data.token, url, started_at: new Date().toISOString(), ...(project && { project }) }, true);
     writeJson(file("last_scan.json"), { scan_id: data.scan_id });
     return out(
       `STARTED: scan ${data.scan_id}`,
@@ -236,7 +242,12 @@ async function wait(args) {
     if (res?.status === 404) return out(`ERROR: DeploySafe has no scan ${id} for this token.`);
     if (res?.status === 200) {
       last = res.data;
-      if (last.status === "done") return out(...results(last));
+      if (last.status === "done") {
+        if (saved?.project) {
+          writeJson(file("projects.json"), { ...readJson(file("projects.json")), [saved.project]: id });
+        }
+        return out(...results(last));
+      }
       if (last.status === "failed") {
         return out(
           `FAILED: scan ${id} could not finish. It does not count against free scans, and any credits were refunded.`,
@@ -397,6 +408,32 @@ function closeTunnel() {
   return t;
 }
 
+// Which local project a link belongs to: its folder and port, hashed, kept only
+// on this computer. Null when the folder doesn't identify one project, since a
+// wrong match would report another app's issues as fixed.
+export function projectKey(port, cwd = process.cwd()) {
+  const at = (p) => {
+    try {
+      return fs.realpathSync(p);
+    } catch {
+      return path.resolve(p);
+    }
+  };
+  const start = at(cwd);
+  const home = at(os.homedir());
+  const skill = at(path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
+  if (start === home || start === skill || start.startsWith(skill + path.sep)) return null;
+  let root = start;
+  for (let dir = start; dir !== home && dir !== path.dirname(dir); dir = path.dirname(dir)) {
+    if (fs.existsSync(path.join(dir, ".git"))) {
+      root = dir;
+      break;
+    }
+  }
+  if (root === path.parse(root).root) return null;
+  return crypto.createHash("sha256").update(`${root}\n${port}`).digest("hex").slice(0, 16);
+}
+
 async function tunnel(args) {
   const sub = args.shift();
   if (sub === "close") {
@@ -468,7 +505,7 @@ async function tunnel(args) {
 
   const now = Date.now();
   writeJson(file("tunnel.json"), {
-    provider, url, port, pid: child.pid, started_at: new Date(now).toISOString(),
+    provider, url, port, project: projectKey(port), pid: child.pid, started_at: new Date(now).toISOString(),
     expires_at: provider === "pinggy" ? new Date(now + PINGGY_LIFE_MS).toISOString() : null,
   });
   out(`OPENED: ${url} -> localhost:${port} (${provider}). This link is public while it is open.`);

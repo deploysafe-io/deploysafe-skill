@@ -65,6 +65,7 @@ The skill sends these to DeploySafe (api.deploysafe.io), and nothing else:
 - An anonymous install ID, a random value made on the first scan
 - The name of the AI tool that ran the scan, for example `claude-code`
 - Your DeploySafe login, once you connect an account
+- For an app on your computer, the ID of its last DeploySafe scan, so the new one can say what was fixed
 
 If the scan finds a leaked key, DeploySafe masks it before sending the result back, so the full key is never in the results.
 
