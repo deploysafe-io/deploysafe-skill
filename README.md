@@ -6,7 +6,7 @@ Scan your web app for security holes from inside your AI coding tool, then have 
 npx skills add habeebsl/deploysafe-skill
 ```
 
-Works in Claude Code, Cursor, Codex and other tools that support [Agent Skills](https://agentskills.io). Free to start, no account needed for the first scan. Needs Node.js 18 or newer.
+Works in Claude Code, Codex, Grok Build (formerly Cursor) and other tools that support [Agent Skills](https://agentskills.io). Free to start, no account needed for the first scan. Needs Node.js 18 or newer.
 
 ## What it looks like
 
@@ -59,6 +59,8 @@ The skill sends these to DeploySafe (api.deploysafe.io), and nothing else:
 - An anonymous install ID, a random value made on the first scan
 - The name of the AI tool that ran the scan, for example `claude-code`
 - Your DeploySafe login, once you connect an account
+
+If the scan finds a leaked key, DeploySafe masks it before sending the result back, so the full key is never in the results.
 
 Your code, files and conversations are never sent, and the skill has no tracking of its own. DeploySafe then visits the URL to scan it.
 
