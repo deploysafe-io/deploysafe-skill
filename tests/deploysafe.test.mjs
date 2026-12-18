@@ -9,9 +9,9 @@ import path from "node:path";
 import { after, before, beforeEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { refusal, results, tunnelError, tunnelUrl } from "../skills/deploysafe/scripts/deploysafe.mjs";
+import { refusal, results, tunnelError, tunnelUrl } from "../skills/deploysafe-security-check/scripts/deploysafe.mjs";
 
-const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../skills/deploysafe/scripts/deploysafe.mjs");
+const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../skills/deploysafe-security-check/scripts/deploysafe.mjs");
 
 // ── fake API ─────────────────────────────────────────────────────────────
 let fake; // per-test behaviour
