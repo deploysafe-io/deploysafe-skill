@@ -80,7 +80,7 @@ test("scan sends only the URL, install id, confirmation and client, and keeps th
 });
 
 test("the link this script opened counts as the user's own app", async () => {
-  fs.writeFileSync(path.join(HOME, "tunnel.json"), JSON.stringify({ url: "https://abc.trycloudflare.com", port: 3000, pid: 0 }));
+  fs.writeFileSync(path.join(HOME, "tunnel.json"), JSON.stringify({ url: "https://abc.trycloudflare.com", port: 3000, pid: 0, ready: true }));
   fake = () => [201, { scan_id: "s2", token: "t" }];
   const out = await run("scan", "https://abc.trycloudflare.com/");
   assert.match(out, /^STARTED/);
@@ -260,8 +260,16 @@ test("tunnel close with nothing open is fine", async () => {
   assert.match(await run("tunnel", "close"), /^CLOSED: no tunnel was open/);
 });
 
+test("a link that hasn't answered yet is not scanned", async () => {
+  fs.writeFileSync(path.join(HOME, "tunnel.json"), JSON.stringify({ provider: "cloudflare", port: 3000, pid: process.pid,
+    url: "https://not-there.invalid", started_at: new Date().toISOString() }));
+  const out = await run("scan", "https://not-there.invalid", { DEPLOYSAFE_DNS_WAIT_SECONDS: "0" });
+  assert.match(out, /^STARTING: the link does not answer yet/);
+  assert.equal(seen.length, 0);
+});
+
 test("a project's next scan names its last finished one, even on a new link", async () => {
-  const open = (url, project) => fs.writeFileSync(path.join(HOME, "tunnel.json"), JSON.stringify({ url, port: 3000, pid: 0, project }));
+  const open = (url, project) => fs.writeFileSync(path.join(HOME, "tunnel.json"), JSON.stringify({ url, port: 3000, pid: 0, project, ready: true }));
   let n = 0;
   fake = (r) => r.method === "POST"
     ? [201, { scan_id: `s${++n}`, token: "t" }]

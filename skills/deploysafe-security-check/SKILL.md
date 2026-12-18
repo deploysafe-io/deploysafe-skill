@@ -19,7 +19,9 @@ It needs Node.js 18 or newer. Each command ends within about 90 seconds and prin
 
 ## If your tool runs commands in a sandbox
 
-Some tools, such as Codex, block network access, opening a port, or writing outside the project. Starting the local app, every `tunnel` command, `scan`, `wait` and `connect` need those. Once the user has said yes to the scan, run these commands with permission to run outside the sandbox from the start (in Codex, request escalated permissions), and say they are for the scan the user approved. `EPERM`, `EACCES`, `ENOTFOUND`, `fetch failed` or "operation not permitted" means the sandbox stopped the command: request permission and run it again. Don't give up on the scan unless that permission is refused.
+Some tools, such as Codex, block network access, opening a port, or writing outside the project. Starting the local app, `tunnel`, `scan`, `wait` and `connect` need those. `EPERM`, `EACCES`, `ENOTFOUND`, `fetch failed` or "operation not permitted" usually means the sandbox blocked the command, not that the app or the scan is broken.
+
+When that happens, run the same command once more through your tool's own permission request, with a short reason the user can judge (in Codex, set the command to ask for escalated permissions). That request is how the user decides, so make it instead of ending your turn to say the command was blocked. Ask only for commands that belong to the scan they agreed to. If the request is refused, accept that and do the code check at the end of this file instead.
 
 Start the app so that it keeps running after the command returns, and stop it when the scan is done.
 
@@ -117,7 +119,7 @@ Run `tunnel close` when the user is done scanning, and before the conversation e
 
 Read the code and check for:
 
-- Secret keys or `.env` values in frontend code or committed to git
+- Secret keys written into frontend code, or `.env` files committed to git. Check this by file name and key name (for example `git ls-files`, or which variable names the frontend uses). Don't open `.env` files or read their values
 - Database tables or storage buckets anyone can read or write (Supabase RLS off, open Firebase rules)
 - API routes and pages with no login check
 - Users able to read or change other users' data by changing an ID
