@@ -1,6 +1,6 @@
 # DeploySafe skill
 
-Your AI built the app. This checks it for security holes before real people use it, and has your AI fix what it finds.
+Scan your web app for security holes from inside your AI coding tool, then have the AI fix the ones you approve.
 
 ```
 npx skills add habeebsl/deploysafe-skill
