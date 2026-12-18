@@ -147,6 +147,14 @@ async function scan(args) {
     );
   }
 
+  // Scanned too early, a new link is refused as an unknown address, and may stay
+  // unknown for a while. Some tools show a command's output before it ends, so
+  // the AI can get here while `tunnel open` is still checking the link.
+  if (ownTunnel && !tunnel.ready) {
+    const problem = await untilReady();
+    if (problem) return out(...problem);
+  }
+
   // Each temporary link is a new address. Naming this project's last scan lets
   // DeploySafe say what was fixed since then.
   const project = ownTunnel ? tunnel.project : null;
@@ -508,16 +516,25 @@ async function tunnel(args) {
     provider, url, port, project: projectKey(port), pid: child.pid, started_at: new Date(now).toISOString(),
     expires_at: provider === "pinggy" ? new Date(now + PINGGY_LIFE_MS).toISOString() : null,
   });
-  out(`OPENED: ${url} -> localhost:${port} (${provider}). This link is public while it is open.`);
+  out(`OPENED: ${url} -> localhost:${port} (${provider}). This link is public while it is open.`,
+    "Checking that it reaches the app, about 30 seconds. Wait for READY before scanning.");
   return checkTunnel();
 }
 
 async function checkTunnel() {
+  const problem = await untilReady();
+  if (problem) return out(...problem);
   const t = readJson(file("tunnel.json"));
-  if (!t) return out("NO_TUNNEL: run `tunnel open <port>` first.");
+  return out(`READY: ${t.url} reaches the app on localhost:${t.port}. Scan this URL.`);
+}
+
+// Waits for the open link to reach the app. Null when it does, else what to say.
+async function untilReady() {
+  const t = readJson(file("tunnel.json"));
+  if (!t) return ["NO_TUNNEL: run `tunnel open <port>` first."];
   if (!alive(t.pid)) {
     remove(file("tunnel.json"));
-    return out("TUNNEL_FAILED: the tunnel stopped. Run `tunnel open " + t.port + "` again.");
+    return ["TUNNEL_FAILED: the tunnel stopped. Run `tunnel open " + t.port + "` again."];
   }
 
   const started = Date.parse(t.started_at);
@@ -531,16 +548,17 @@ async function checkTunnel() {
 
   while (Date.now() < deadline) {
     if (await reachable(t)) {
-      return out(`READY: ${t.url} reaches the app on localhost:${t.port}. Scan this URL.`);
+      writeJson(file("tunnel.json"), { ...t, ready: true });
+      return null;
     }
     if (t.provider === "cloudflare" && Date.now() - started > CF_READY_LIMIT_MS) {
       closeTunnel();
-      return out("TUNNEL_FAILED: the Cloudflare link never started answering.",
-        `NEXT: tell the user, then run \`tunnel open ${t.port} --provider pinggy\`.`);
+      return ["TUNNEL_FAILED: the Cloudflare link never started answering.",
+        `NEXT: tell the user, then run \`tunnel open ${t.port} --provider pinggy\`.`];
     }
     await sleep(5000);
   }
-  return out("STARTING: the link does not answer yet. NEXT: run `tunnel check` again.");
+  return ["STARTING: the link does not answer yet. NEXT: run `tunnel check` again."];
 }
 
 async function reachable(t) {
