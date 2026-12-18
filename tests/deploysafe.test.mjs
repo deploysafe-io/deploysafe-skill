@@ -9,7 +9,7 @@ import path from "node:path";
 import { after, before, beforeEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { projectKey, refusal, results, tunnelError, tunnelUrl } from "../skills/deploysafe-security-check/scripts/deploysafe.mjs";
+import { VERSION, projectKey, refusal, results, tunnelError, tunnelUrl } from "../skills/deploysafe-security-check/scripts/deploysafe.mjs";
 
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../skills/deploysafe-security-check/scripts/deploysafe.mjs");
 
@@ -325,4 +325,17 @@ test("the script runs when the skill folder is a symlink, as npx skills installs
     execFile(process.execPath, [path.join(link, "scripts", "deploysafe.mjs"), "version"], (err, stdout) => resolve(stdout));
   });
   assert.match(out, /^\d+\.\d+\.\d+/);
+});
+
+test("the plugin manifests match the script's version and point at real files", () => {
+  const root = path.join(path.dirname(SCRIPT), "..", "..", "..");
+  const read = (p) => JSON.parse(fs.readFileSync(path.join(root, p), "utf8"));
+  const claude = read(".claude-plugin/plugin.json");
+  const cursor = read(".cursor-plugin/plugin.json");
+  for (const m of [claude, cursor]) {
+    assert.equal(m.name, "deploysafe");
+    assert.equal(m.version, VERSION);
+    assert.equal(m.description, claude.description);
+  }
+  assert.ok(fs.existsSync(path.join(root, cursor.logo)));
 });
