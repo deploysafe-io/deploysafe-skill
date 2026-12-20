@@ -119,7 +119,7 @@ Run `tunnel close` when the user is done scanning, and before the conversation e
 
 Read the code and check for:
 
-- Secret keys written into frontend code, or `.env` files committed to git. Check this by file name and key name (for example `git ls-files`, or which variable names the frontend uses). Don't open `.env` files or read their values
+- Secret keys in frontend code, or `.env` files committed to git. Look for names only: which files are tracked (`git ls-files`), and which files mention a secret variable name or key prefix, using a search that lists file names and not the matching lines (for example `git grep -lE 'service_role|sk_live_'`). Report the file and the kind of key. Don't open `.env` files or display key values
 - Database tables or storage buckets anyone can read or write (Supabase RLS off, open Firebase rules)
 - API routes and pages with no login check
 - Users able to read or change other users' data by changing an ID
