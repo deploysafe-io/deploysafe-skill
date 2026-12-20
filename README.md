@@ -3,7 +3,7 @@
 Scan your web app for security holes from inside your AI coding tool, then have the AI fix the ones you approve.
 
 ```
-npx skills add habeebsl/deploysafe-skill
+npx skills add deploysafe-io/deploysafe-skill
 ```
 
 Works in Claude Code, Codex, Grok Build (formerly Cursor) and other tools that support [Agent Skills](https://agentskills.io). Free to start, no account needed for the first scan. Needs Node.js 18 or newer.
@@ -77,7 +77,7 @@ The install ID, login and scan tokens are kept in `~/.deploysafe` in your home f
 
 ## Help
 
-- Questions and bugs: [open an issue](https://github.com/habeebsl/deploysafe-skill/issues)
+- Questions and bugs: [open an issue](https://github.com/deploysafe-io/deploysafe-skill/issues)
 - Security reports: support@deploysafe.io
 - [Privacy policy](https://deploysafe.io/privacy) and [terms](https://deploysafe.io/terms)
 
